@@ -1,0 +1,11 @@
+﻿dimension,category,count,mae
+year_segment,1980–2020,8944,74919.37741058701
+year_segment,2021–2025,1126,233929.61545258376
+vites_tipi,Düz,5453,47987.07574713355
+vites_tipi,Otomatik,3845,152780.4655741677
+vites_tipi,Yarı Otomatik,762,86822.21988138226
+yakit_tipi,Benzin,5429,118635.37998628498
+yakit_tipi,Dizel,2026,66083.91090613678
+yakit_tipi,Elektrik,34,1149538.69460765
+yakit_tipi,Hibrit,59,144051.1307023628
+yakit_tipi,LPG & Benzin,2522,42800.49357273027

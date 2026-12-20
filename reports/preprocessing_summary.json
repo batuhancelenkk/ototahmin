@@ -1,0 +1,15 @@
+{
+  "train_rows": 40304,
+  "test_rows": 10070,
+  "output_features": 239,
+  "training_numeric_medians": {
+    "yil": 2012.0,
+    "kilometre": 188919.0,
+    "motor_hacmi": 1500.0,
+    "motor_gucu": 106.0,
+    "degisen_sayisi": 0.0,
+    "boyali_sayisi": 1.0
+  },
+  "test_did_not_change_training_statistics": true,
+  "unit_note": "km, cm³, hp; prices TRY; no old CarDekho units"
+}

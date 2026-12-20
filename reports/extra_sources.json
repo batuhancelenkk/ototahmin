@@ -1,0 +1,18 @@
+[
+  {
+    "period": "August",
+    "filename": "cars.csv",
+    "sha256": "c5f3e443adbded27c37e3313cd5218fabd5f511e3ed96ed38049eb67ff3007be",
+    "license": "CC BY-NC-SA 4.0",
+    "dataset_url": "https://www.kaggle.com/datasets/oguzarar/turkey-used-car-prices-august-2025",
+    "download_url": "https://www.kaggle.com/api/v1/datasets/download/oguzarar/turkey-used-car-prices-august-2025"
+  },
+  {
+    "period": "December",
+    "filename": "turkey_used_cars.csv",
+    "sha256": "6c780157a390b862e3d2cbe7d8a8aafffc5d3bfad5d58751140e7ef31f4b0920",
+    "license": "CC0",
+    "dataset_url": "https://www.kaggle.com/datasets/eyupyilmazx/turkish-used-cars-dataset-december-2025",
+    "download_url": "https://www.kaggle.com/api/v1/datasets/download/eyupyilmazx/turkish-used-cars-dataset-december-2025"
+  }
+]

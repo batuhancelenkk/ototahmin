@@ -1,0 +1,25 @@
+{
+  "model": "CatBoost",
+  "stage": "tuned",
+  "cv_mae": 95908.44017430003,
+  "params": {
+    "iterations": 1300,
+    "depth": 8,
+    "learning_rate": 0.075
+  },
+  "candidates": [
+    {
+      "iterations": 500,
+      "depth": 6,
+      "learning_rate": 0.1
+    },
+    {
+      "iterations": 1300,
+      "depth": 8,
+      "learning_rate": 0.075
+    }
+  ],
+  "source_sha256": "78b8d8e1b6efb209b333b86e25b705da9824a6f123d0598f976f7c1da4cccc0b",
+  "catboost": "1.2.10",
+  "previous_test_seen": true
+}

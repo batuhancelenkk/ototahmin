@@ -1,0 +1,23 @@
+{
+  "raw": 253344,
+  "excluded": 16,
+  "duplicates": 288,
+  "clean": 253040,
+  "train": 202306,
+  "test": 50734,
+  "fit": 161847,
+  "validation": 40459,
+  "brands": 26,
+  "newer": 33619,
+  "train_hash": "6312c3a2435fa250976e2660f435573dde5a3eec04d82e936b7a623ba6fd3ac7",
+  "winner": {
+    "model": "Ridge",
+    "param": 5,
+    "mae": 93245.45647044493,
+    "rmse": 186076.6822177193,
+    "r2": 0.9636498626911932,
+    "mape": 9.22912008066553,
+    "median": 57277.96208963217,
+    "recent_mae": 142251.25489727792
+  }
+}

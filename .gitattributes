@@ -1,0 +1,6 @@
+*.py text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.json -text
+*.csv -text
+*.ipynb -text

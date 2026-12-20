@@ -1,0 +1,14 @@
+{
+  "dataset_url": "https://www.kaggle.com/datasets/mehmettanriverdi/used-car-prices-dataset-turkey-arabam-com",
+  "download_url": "https://www.kaggle.com/api/v1/datasets/download/mehmettanriverdi/used-car-prices-dataset-turkey-arabam-com",
+  "filename": "car_price_prediction.csv",
+  "sha256": "78b8d8e1b6efb209b333b86e25b705da9824a6f123d0598f976f7c1da4cccc0b",
+  "bytes": 6088499,
+  "version": 1,
+  "currency": "TRY",
+  "collection_period": "2025-06",
+  "title": "Used Car Prices Dataset (Turkey - arabam.com)",
+  "license_metadata": "CC0: Public Domain",
+  "subtitle_note": "Non-commercial use",
+  "license_note": "Kaggle license label and subtitle differ; this project is educational/non-commercial and does not redistribute raw data."
+}

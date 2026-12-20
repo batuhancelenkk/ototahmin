@@ -1,0 +1,54 @@
+.block-container{max-width:1232px;padding:3.6rem 4% 2rem}
+[data-testid=stHeader]{background:transparent;height:3rem}
+[data-testid=stAppViewContainer],.stApp{background:#f3f6fa}
+.mast{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#475c70}
+.logo{display:flex;align-items:center;font-weight:850;font-size:26px;letter-spacing:-1.2px;color:#102b40}
+.logo span{color:#087c78}
+.logo img{width:34px;margin-right:9px}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:#102c3e;padding:32px 4%;color:white}
+.hero img{position:absolute;right:0;top:0;height:100%;width:56%;object-fit:cover;object-position:68% 65%;mask-image:linear-gradient(90deg,transparent,#000 29%);z-index:-1}
+.hero h1{margin:0;color:white;font-size:clamp(32px,3.6vw,52px);line-height:1.08;letter-spacing:-.045em;padding:14px 0;font-weight:800}
+.hero h1 span{color:#72e3d2}
+.hero small,.over{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#a2e6db}
+.hero .sub{font-size:14px;color:#d1e2eb}
+.stTabs [role=tablist]{gap:26px}
+.stTabs [role=tab] p{font-weight:600;font-size:15px}
+.stTabs [role=tabpanel]{padding-top:1.2rem}
+.st-key-specs,.st-key-condition,[data-testid=stMetric]{background:white;padding:23px;border:1px solid #dfe6ec;border-radius:18px;box-shadow:0 5px 18px #17355106}
+.section{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.5px;font-size:21px}
+.section b{color:#08776f;background:#def6ef;font-size:13px;padding:7px 9px;border-radius:10px;letter-spacing:0}
+[data-testid=stWidgetLabel] p{font-weight:550;color:#395269}
+[data-baseweb=select]>div,[data-baseweb=input]{background:#f6f9fc;border-radius:10px;border-color:#dee7ef;min-height:44px}
+[data-testid=stMetricValue]{color:#08776f}
+.st-key-condition button[kind=primary]{min-height:49px;border-radius:11px;font-weight:bold;background:#077970}
+.st-key-condition button[kind=primary]:hover{background:#055f59}
+.summary{border-radius:16px;background:linear-gradient(115deg,#102b40,#124951);padding:21px 24px;color:white}
+.summary strong{display:block;font-size:23px;letter-spacing:-.6px;margin:6px 0}
+.summary .price{font-size:clamp(32px,3vw,42px);font-weight:800;letter-spacing:-1px;color:#89f5db}
+.detail{font-size:14px;color:#c6dce6;line-height:1.6}
+.footer{color:#536778;font-size:12px;border-top:1px solid #dae1eb;padding-top:16px;margin-top:30px}
+@media(max-width:950px){
+.hero img{object-fit:contain;object-position:right center}
+.hero{padding:24px 3%}
+.st-key-specs,.st-key-condition{padding:16px}
+}
+@media(max-width:740px){
+.block-container{padding:3.4rem 4% 1rem}
+.hero{padding:20px 22px 0}
+.hero img{position:relative;width:calc(100% + 44px);height:clamp(130px,36vw,180px);display:block;margin:0 -22px;object-fit:cover;object-position:center 73%;mask-image:linear-gradient(transparent,#000 22%)}
+.hero h1{padding:8px 0}
+.hero .sub,.mast{font-size:12px}
+.stTabs [role=tablist]{gap:13px}
+.stTabs [role=tab] p{font-size:13px}
+}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.facts>div{background:white;border:1px solid #dee8ef;border-radius:15px;padding:18px;display:grid;align-content:start;gap:6px}
+.facts small{color:#294661;font-weight:650;font-size:14px}
+.facts strong{color:#06786f;font-size:clamp(23px,2.3vw,33px);letter-spacing:-.04em}
+.facts span{font-size:13px;color:#506578}
+.interpret{padding:15px 18px;border-radius:4px 12px 12px 4px;border-left:4px solid #14897e;background:#eaf7f4;color:#194c50;line-height:1.55;font-size:15px}
+[data-testid="stVerticalBlockBorderWrapper"]{background:white;border-radius:15px}
+@media(max-width:560px){.facts:has(>div:nth-child(4)){grid-template-columns:repeat(2,1fr)}.facts>div{padding:12px}}
+[class*="st-key-panel_"]{background:white;border-radius:16px;padding:18px}
+.range-pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;border-top:1px solid #ffffff42;padding-top:12px;margin-top:15px;color:#cae4e8;font-size:14px}.range-pair b{display:block;color:white;font-size:19px}

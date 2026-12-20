@@ -1,0 +1,20 @@
+{
+  "model": "Random Forest",
+  "train_rows": 40304,
+  "test_rows": 10070,
+  "test_metrics": {
+    "mae": 92699.46956900689,
+    "rmse": 424046.47679897095,
+    "r2": 0.9133934760049044
+  },
+  "median_reference_test_metrics": {
+    "mae": 519743.58480635553,
+    "rmse": 1465767.4021645265,
+    "r2": -0.03479377591909638
+  },
+  "currency": "TRY",
+  "collection_period": "2025-06",
+  "negative_test_predictions": 0,
+  "model_sha256": "a1d2a7b2a6fbed1adb498e43a5508d2ae4c555b43041c75db6c994f3ced37bc9",
+  "selection_frozen_before_test": true
+}

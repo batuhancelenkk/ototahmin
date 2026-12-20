@@ -1,0 +1,12 @@
+{
+  "model": "CatBoost",
+  "train_rows": 40304,
+  "test_rows": 10070,
+  "test_metrics": {
+    "mae": 90248.35923355825,
+    "rmse": 413353.8415041198,
+    "r2": 0.9177060997087441
+  },
+  "model_sha256": "29e86297679b5416eb43817e50c62aa822382830ddb2d7bcd2a731ee25612f6d",
+  "previous_test_seen": true
+}

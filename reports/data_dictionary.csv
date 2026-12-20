@@ -1,0 +1,17 @@
+﻿column,description,unit,missing,dtype,unique
+id,İlan kimliği; model girdisi değildir,Kimlik,0,int64,50755
+marka,Araç markası,Kategori,158,str,76
+seri,Araç serisi,Kategori,158,str,542
+model,Model / donanım,Kategori,331,str,3302
+yil,Model yılı,Yıl,158,float64,57
+kilometre,Toplam gidilen yol,km,158,float64,5550
+vites_tipi,Vites türü,Kategori,183,str,3
+yakit_tipi,Yakıt türü,Kategori,158,str,5
+kasa_tipi,Gövde tipi,Kategori,175,str,11
+renk,Dış renk,Kategori,159,str,24
+motor_hacmi,Motor hacmi,cm³,1627,float64,319
+motor_gucu,Motor gücü,hp,1661,float64,251
+degisen_sayisi,Değişen parça sayısı,Adet,10416,float64,10
+boyali_sayisi,Boyalı parça sayısı,Adet,10416,float64,13
+kimden,Satıcı türü,Kategori,158,str,4
+fiyat,İlan fiyatı; hedef,TL,158,float64,4618
