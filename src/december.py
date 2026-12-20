@@ -13,7 +13,8 @@ from catboost import CatBoostRegressor
 from src.inference import ROOT, load_json
 
 R=ROOT/"reports/december"
-TARGET=ROOT/"models/december.joblib"
+TARGET=ROOT/"models/december_cv.joblib"
+LEGACY_TARGET=ROOT/"models/december.joblib"
 FIELDS=["brand","model","variant","year","km","color","city"]
 CATS=["brand","family","trim","color","city"]
 NUM=["year","km","annual"]

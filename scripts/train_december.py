@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import joblib
 from hashlib import sha256
-from src.december import data,split,R,TARGET,PriceModel,FIELDS,PARAMS
+from src.december import data,split,R,LEGACY_TARGET as TARGET,PriceModel,FIELDS,PARAMS
 from src.inference import load_json
 from turkey_project import dump,metrics
 

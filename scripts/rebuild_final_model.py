@@ -32,8 +32,8 @@ if __name__ == "__main__":
     if "--v1" in sys.argv:
         rebuild_v1()
     else:
-        if not (ROOT/"models/december.joblib").exists():
-            from train_december import main as restore_december
+        if not (ROOT/"models/december_cv.joblib").exists():
+            from finalize_cv import main as restore_december
             sys.argv.append("--rebuild")
             restore_december()
         from upgrade_model import main as rebuild_cat

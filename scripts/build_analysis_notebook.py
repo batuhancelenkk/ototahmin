@@ -11,11 +11,11 @@ def main():
     md,code=nbf.v4.new_markdown_cell,nbf.v4.new_code_cell
     notebook=nbf.v4.new_notebook(cells=[
         md("# OtoTahmin · Aralık 2025\n[Kaggle · eyupyilmazx](https://www.kaggle.com/datasets/eyupyilmazx/turkish-used-cars-dataset-december-2025) · İkinci el araç ilanlarında TL fiyat tahmini. Temel fiyat modeli yalnız Aralık ile eğitildi. 76 marka için tek formda Haziran teknik verileri ve dönem uyarlaması kullanılıyor. Yedi girdiye yıllık kilometre yaklaşımı eklendi. Aynı marka, seri, donanım, yıl ve kilometreye sahip ilanlar aynı grupta tutuldu."),
-        code("from pathlib import Path\nimport json, pandas as pd\nfrom IPython.display import display\nROOT=Path.cwd()\nif not (ROOT/'reports').exists(): ROOT=ROOT.parent\nr=ROOT/'reports/december'\nselection=json.loads((r/'selection.json').read_text())\nprint(selection)\ndisplay(pd.read_csv(r/'validation.csv').sort_values('mae'))"),
-        md("## Seçim ve değerlendirme\nRidge, Extra Trees ve CatBoost için ikişer ayar karşılaştırıldı. En düşük genel doğrulama MAE değerini veren Ridge yeniden eğitildi. Test sonuçları yalnızca seçimden sonra hesaplandı. Aralık fiyatları 2026 piyasa fiyatlarını göstermez."),
-        code("scores=json.loads((r/'evaluation.json').read_text())\ndisplay(pd.DataFrame([scores['overall'],scores['recent']],index=['Genel','2021–2025']))\nprint('Önceki emsal anahtarlarıyla çakışmayan alt gruplar')\ndisplay(pd.DataFrame(json.loads((r/'prior_audit.json').read_text())).T)"),
+        code("from pathlib import Path\nimport json, pandas as pd\nfrom IPython.display import display\nROOT=Path.cwd()\nif not (ROOT/'reports').exists(): ROOT=ROOT.parent\nr=ROOT/'reports/december'\nselection=json.loads((r/'cv_selection.json').read_text())\nprint(selection)\ndisplay(pd.read_csv(r/'cv_results.csv').sort_values('mae'))"),
+        md("## Seçim ve değerlendirme\n15 ayar üçlü GroupKFold ile aynı gruplarda karşılaştırıldı. Ortalama MAE ile seçilen Ridge 202.306 ilanda yeniden eğitildi. Test grubu önceki deneyde de kullanıldı. Aralık fiyatları 2026 piyasa fiyatlarını göstermez."),
+        code("scores=json.loads((r/'cv_evaluation.json').read_text())\ndisplay(pd.DataFrame({(k,stage):scores[k][stage] for k in ['overall','recent','year_2025','seen'] for stage in ['before','after']}).T)\nprint('Önceki emsal anahtarlarıyla çakışmayan alt gruplar')\ndisplay(pd.DataFrame(json.loads((r/'cv_prior_audit.json').read_text())).T)"),
         md("## Birleşik fiyat ekranı · 76 marka\n26 markanın görülen Aralık seçeneklerinde Ridge kullanılır. Diğer araçlarda Haziran CatBoost tahmini dönem ve şehir farkıyla uyarlanır. Aşağıdaki ek denetim yalnız iki dosyada da eşleşen araçları kapsar. Aralık ilanı olmayan 50 marka için doğruluk bilinmiyor."),
-        code("audit=json.loads((r/'unified.json').read_text())\nprint(audit['brands'],audit['series'],audit['combinations'],audit['period']['global_ratio'])\ndisplay(pd.DataFrame({k:audit[k] for k in ['raw','general','brand_adjusted']}).T)"),
+        code("audit=json.loads((r/'cv_unified.json').read_text())\nprint(audit['brands'],audit['series'],audit['combinations'],audit['period']['global_ratio'])\ndisplay(pd.DataFrame({k:audit[k] for k in ['raw','general','brand_adjusted']}).T)\ndisplay(pd.DataFrame({k:audit['km_pair'][k] for k in ['before','after']}).T)"),
         md("## Haziran 2025 arşivi\nAşağıdaki bölüm eski fiyat dönemi ve ayrı deneyler içindir. [Kaggle · Mehmet Tanrıverdi](https://www.kaggle.com/datasets/mehmettanriverdi/used-car-prices-dataset-turkey-arabam-com)."),
         code("from pathlib import Path\nimport json,pandas as pd\nfrom IPython.display import display,Image\nROOT=Path.cwd()\nif not (ROOT/'reports').exists(): ROOT=ROOT.parent\nsummary=json.loads((ROOT/'reports/eda_summary.json').read_text(encoding='utf-8'))\nprint({k:summary[k] for k in ['raw_rows','unique_rows','train_rows','test_rows','newer_than_2020_raw']})"),
         md('## Sütunlar ve eksikler\nKimlik girdi değildir; hedef eksikleri doldurulmaz. Boyasız/parça değişmemiş (0) ile bilinmiyor ayrıdır. Motor hacmi cm³ ve güç hp olarak zaten sayısaldır.'),
@@ -36,7 +36,7 @@ def main():
     for key in ['IPYTHONDIR','JUPYTER_CONFIG_DIR','JUPYTER_DATA_DIR','JUPYTER_RUNTIME_DIR']:
         directory=ROOT/'.venv/notebook_runtime'/key.lower();directory.mkdir(parents=True,exist_ok=True);os.environ[key]=str(directory)
     NotebookClient(notebook,timeout=180,kernel_name='python3',resources={'metadata':{'path':str(ROOT)}}).execute()
-    nbf.write(notebook,ROOT/'notebooks/01_veri_analizi.ipynb')
+    (ROOT/'notebooks/01_veri_analizi.ipynb').write_text(nbf.writes(notebook)+'\n', encoding='utf8',newline='\n')
     print('Executed Turkey notebook saved.')
 
 

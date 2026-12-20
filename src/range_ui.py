@@ -143,7 +143,7 @@ def range_form(right,model,train,bundle,cars,colors,damage_label,variant):
         a,b=st.columns(2)
         parts={field:col.selectbox(label,[None]+list(range(13)),format_func=damage_label,key="range_"+field)
                for col,field,label in [(a,DAMAGE[0],"Değişen parça"),(b,DAMAGE[1],"Boyalı parça")]}
-        signature=("km-v2",*selection,variant,bounds,color,city,use,*filters,capacity,power,*parts.values())
+        signature=("km-v3",model.param,*selection,variant,bounds,color,city,use,*filters,capacity,power,*parts.values())
         if st.session_state.get("range_input")!=signature:
             st.session_state.pop("range_result",None)
             st.session_state["range_input"]=signature

@@ -1,5 +1,7 @@
 # Aralık 2025 · İkinci el otomobil ilan fiyatı
 
+> İlk altı ayarlı deneyin arşivi. [Güncel çapraz doğrulama ve fiyat karşılaştırması](proje_raporu.md) yeni modelin sonuçlarını içerir.
+
 ## Kaynak seçimi
 
 Kaggle’da Türkiye genelini kapsayan, dönemi doğrulanabilir çok markalı bir

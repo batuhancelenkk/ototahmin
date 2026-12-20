@@ -1,0 +1,46 @@
+{
+  "raw": 253344,
+  "excluded": 16,
+  "duplicates": 288,
+  "clean": 253040,
+  "train": 202306,
+  "test": 50734,
+  "train_hash": "6312c3a2435fa250976e2660f435573dde5a3eec04d82e936b7a623ba6fd3ac7",
+  "brands": 26,
+  "grid": {
+    "Ridge": [
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      50
+    ],
+    "Extra Trees": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "CatBoost": [
+      150,
+      300,
+      550,
+      850
+    ]
+  },
+  "folds": 3,
+  "seed": 73,
+  "winner": {
+    "model": "Ridge",
+    "param": 0.1,
+    "mae": 92328.84331324401,
+    "std_mae": 249.03128868417375,
+    "rmse": 184132.7082003204,
+    "mape": 9.14412873098397,
+    "r2": 0.964134105599037,
+    "recent_mae": 138526.89185674393
+  },
+  "criterion": "mean fold MAE"
+}

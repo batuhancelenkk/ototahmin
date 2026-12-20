@@ -15,14 +15,36 @@ class DecemberTests(unittest.TestCase):
         for a,b in ((train,test),(fit,valid)):
             self.assertTrue(a[GROUP].merge(b[GROUP],on=GROUP).empty)
         p=joblib.load(TARGET).predict(test[FIELDS])
-        saved=pd.read_csv(R/"predictions.csv")
+        saved=pd.read_csv(R/"cv_predictions.csv")
         np.testing.assert_array_equal(saved.row,test.index)
         np.testing.assert_allclose(saved.prediction,p)
-        report=load_json("december/evaluation.json")
+        report=load_json("december/cv_evaluation.json")
         for mask,key in [(test.year>0,"overall"),(test.year>=2021,"recent")]:
-            errors=abs(test.price[mask]-p[mask])
-            self.assertAlmostEqual(errors.mean(),report[key]["mae"])
-            self.assertAlmostEqual((errors/test.price[mask]).mean()*100,report[key]["mape"])
+            for stage,values in [("before",p),("after",saved.corrected.to_numpy())]:
+                errors=abs(test.price[mask]-values[mask])
+                self.assertAlmostEqual(errors.mean(),report[key][stage]["mae"])
+                self.assertAlmostEqual((errors/test.price[mask]).mean()*100,report[key][stage]["mape"])
+        from src.unified import KM_GRID, mileage_curve
+        model=joblib.load(TARGET)
+        for year in [2021,2024,2025]:
+            i=np.flatnonzero(test.year.to_numpy()==year)[0]
+            car=test.iloc[i]
+            rows=pd.concat([test.iloc[[i]]]*len(KM_GRID),ignore_index=True).assign(km=KM_GRID)
+            keys=["brand","model","year","variant"]
+            observed=train.loc[(train[keys]==car[keys]).all(axis=1),"km"]
+            expected=mileage_curve(model.predict(rows),car.km,observed)
+            self.assertAlmostEqual(expected,saved.corrected.iloc[i],places=4)
+
+    def test_grouped_selection(self):
+        rows=pd.read_csv(R/"cv_folds.csv")
+        self.assertEqual(len(rows),45)
+        self.assertEqual(len(rows.drop_duplicates(["model","param","fold"])),45)
+        self.assertTrue((rows.fit+rows.valid==202306).all())
+        self.assertTrue((rows.groupby(["model","param"]).valid.sum()==202306).all())
+        means=rows.groupby(["model","param"]).mae.mean()
+        winner=joblib.load(TARGET)
+        self.assertEqual((winner.name,winner.param),means.idxmin())
+        self.assertAlmostEqual(means.min(),load_json("december/cv_selection.json")["winner"]["mae"])
 
     def test_bmw_direct_and_adjusted(self):
         app=AppTest.from_file(ROOT/"app.py",default_timeout=60).run()
@@ -41,17 +63,16 @@ class DecemberTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(len(app.download_button),1)
         row=pd.DataFrame([["bmw","3","320i Sport Line",2025,50000,"White","İstanbul"]],columns=FIELDS)
-        # The frozen Ridge has a positive km slope for 2025. Check its raw
-        # output independently of the non-increasing curve served by the UI.
+        # Check raw model and constrained user-facing price independently.
         result=app.session_state["range_result"].iloc[0]
         self.assertAlmostEqual(joblib.load(TARGET).predict(row)[0],result.base)
         self.assertAlmostEqual(result.price,result.base*result.km_katsayisi)
-        self.assertNotAlmostEqual(result.km_katsayisi,1)
         app.number_input(key="lo_km").set_value(20000).run()
         app.button(key="range_submit").click().run()
         curve=app.session_state["range_result"]
         self.assertTrue(curve.price.is_monotonic_decreasing)
-        self.assertGreater(curve.base.iloc[-1],curve.base.iloc[0])
+        if curve.base.iloc[-1]>curve.base.iloc[0]:
+            self.assertNotAlmostEqual(result.km_katsayisi,1)
         self.assertAlmostEqual(result.price,curve.price.iloc[-1])
         self.assertEqual(app.session_state["range_result"].vites_tipi.iloc[0],"Otomatik")
         app.number_input(key="lo_motor_gucu").set_value(100).run()
@@ -67,6 +88,9 @@ class DecemberTests(unittest.TestCase):
 
     def test_analytics(self):
         app=AppTest.from_file(ROOT/"app.py",default_timeout=60).run()
+        for option in app.selectbox(key="km_audit").options:
+            app.selectbox(key="km_audit").select(option).run()
+            self.assertFalse(app.exception)
         app.selectbox(key="dec_filter").select("toyota").run()
         for option in ["Şehirler","Renkler","Korelasyonlar","Yıl, kilometre ve fiyat"]:
             app.selectbox(key="dec_graph").select(option).run()

@@ -64,43 +64,66 @@ def explore(train,s,menu):
 
 @st.fragment
 def results(test,s):
-    report=load_json("december/evaluation.json")
+    report=load_json("december/cv_evaluation.json")
     st.subheader(f"{report['model']} · Aralık 2025 temel modeli")
     st.info("Puanlar 26 markalı Aralık temel modelini ölçer. Dönem uyarlaması, teknik düzeltmeler ve kilometre eğrisi bu puanlara dahil değildir.")
     st.caption(f"Model seçiminden ayrı tutulan {fmt(len(test))} Aralık ilanı. Haziran sonuçları farklı bir piyasayı ve kapsamı ölçer.")
-    m=report["overall"]
+    m=report["overall"]["before"]
     summary([("MAE",fmt(m["mae"])+" TL","Ortalama mutlak hata"),("MAPE","%"+fmt(m["mape"],2),"Ortalama yüzdesel hata"),
              ("RMSE",fmt(m["rmse"])+" TL","Büyük hatalara duyarlı"),("R²",fmt(m["r2"],3),"Açıklanan değişkenlik payı")])
+    with st.container(border=True,key="panel_mileage"):
+        st.markdown("### Kilometre düzeltmesi hatayı nasıl etkiledi?")
+        audit=load_json("december/cv_unified.json")
+        cases={"Tüm test ilanları":report["overall"],"2021–2025":report["recent"],
+               "2025":report["year_2025"],"Eğitimde aynı donanım ve yıl":report["seen"],
+               "Önceki Ridge (α = 5)":report["previous_pair"],
+               "Haziran uyarlaması · ayrı deney":audit["km_pair"]}
+        case=st.selectbox("Karşılaştırılacak grup",list(cases),key="km_audit")
+        pair=cases[case]
+        before,after=pair["before"],pair["after"]
+        rows=[]
+        for label,k,digits in [("MAE (TL)","mae",2),("MAPE (%)","mape",5),("RMSE (TL)","rmse",2),("R²","r2",6)]:
+            rows.append([label,fmt(before[k],digits),fmt(after[k],digits),fmt(after[k]-before[k],digits)])
+        st.dataframe(pd.DataFrame(rows,columns=["Ölçüt","Önce","Sonra","Fark"]),hide_index=True,width="stretch")
+        st.write(f"Aynı {fmt(pair['n'])} ilanda mutlak hata {fmt(pair['improved'])} kez azaldı, "
+                 f"{fmt(pair['worse'])} kez arttı ve {fmt(pair['tied'])} kez aynı kaldı.")
+        st.caption("Fark, yuvarlama öncesinde hesaplanır. MAPE farkı yüzde puanıdır. MAE, MAPE ve RMSE için düşüş, R² için artış daha iyidir. Yarım kuruşa kadar fark eşit sayılır.")
+        if case.startswith("Haziran"):
+            st.caption("Ortak 24 markada Haziran tahminini dönem ve şehir etkileriyle Aralık düzeyine taşıdık. Bu deney 50 ek markanın hatasını ölçmez.")
+            iso=audit["isotonic_only"]
+            st.caption(f"Yalnızca ara değer hesabıyla MAE {fmt(iso['before']['mae'],2)} TL. İzotonik kısıt eklendiğinde {fmt(iso['after']['mae'],2)} TL.")
+        else:
+            st.caption("İlandaki renk ve şehir sabit. Motor ve hasar etkileri eklenmedi. Eğitimde aynı donanım ve yıl yoksa kilometre noktaları eşit ağırlıklı.")
+        st.caption("Kilometre eğrisi sabit araçta fiyatın artmasını engeller. Gerçek ilan fiyatına yaklaşma garantisi vermez.")
     with st.expander("Dönem uyarlaması nasıl kontrol edildi?"):
-        audit=load_json("december/unified.json")
-        st.write(f"Her iki kaynakta da bulunan {audit['audit_brands']} markadan {fmt(audit['audit_n'])} Aralık test ilanında uyarlamayı ayrıca denedik. Aynı kilometreye sahip birebir eşleşmeler çıkarıldı.")
-        st.write(f"Haziran tahmininin ortalama mutlak hatası {fmt(audit['raw']['mae'])} TL. Dönem ve şehir düzeltmesinden sonra {fmt(audit['brand_adjusted']['mae'])} TL. RMSE ise {fmt(audit['raw']['rmse'])} TL’den {fmt(audit['brand_adjusted']['rmse'])} TL’ye yükseldi.")
-        st.caption("Bu kontrol iki dosyada da bulunan araçlara aittir. Aralık kaydı olmayan 50 markada aynı performans beklenemez.")
+        st.write(f"Ortak {audit['audit_brands']} markada {fmt(audit['audit_n'])} ilanı karşılaştırdık. Birebir kilometre eşleşmelerini çıkardık. "
+                 f"Ham Haziran MAE değeri {fmt(audit['raw']['mae'])} TL. Dönem ve şehir uyarlamasıyla {fmt(audit['brand_adjusted']['mae'])} TL.")
     with st.expander("Önceki emsal havuzuyla ortak ilanlar"):
-        audit=load_json("december/prior_audit.json")["unused"]
+        audit=load_json("december/cv_prior_audit.json")["unused"]
         st.write(f"Testteki {fmt(audit['n'])} ilan önceki Aralık emsalleriyle marka, seri, donanım, yıl ve kilometre açısından eşleşmedi. "
                  f"Bu alt grupta ortalama hata {fmt(audit['mae'])} TL. Araçların fiziksel kimliği doğrulanamıyor.")
     with st.container(border=True,key="panel_compare"):
-        st.markdown("### Model seçimi")
-        st.caption(f"{fmt(s['fit'])} ilanla eğitim · {fmt(s['validation'])} ilanla doğrulama · Altı ayar")
-        scores=pd.read_csv(R/"validation.csv")
+        st.markdown("### Üç katlı grup çapraz doğrulaması")
+        scores=pd.read_csv(R/"cv_results.csv")
+        st.caption(f"{fmt(s['train'])} eğitim ilanı · {len(scores)} ayar · 3 kat. Her grup bir kez doğrulamada yer aldı. Test ilanları seçimde kullanılmadı.")
+        st.caption("Test kümesi önceki deneyde de değerlendirildi. Sonuçlar aynı dönemdeki karşılaştırmayı gösterir.")
         measure=st.radio("Doğrulama ölçütü",["MAE","RMSE","MAPE","R²"],horizontal=True)
         key={"MAE":"mae","RMSE":"rmse","MAPE":"mape","R²":"r2"}[measure]
-        scores["Ayar"]=scores.model+" · "+scores.param.astype(str)
+        scores["Ayar"]=scores.model+" · "+scores.param.map(lambda v:f"{v:g}".replace(".",","))
         unit="TL" if key in ("mae","rmse") else ("%" if key=="mape" else "")
         bars(scores.set_index("Ayar")[key],measure+" "+unit,unit=unit,decimals=3 if key=="r2" else 2 if unit=="%" else 0)
-        explain(f"En düşük doğrulama MAE değeri {fmt(s['winner']['mae'])} TL. Bu nedenle {report['model']} seçildi. "
+        explain(f"En düşük ortalama MAE değeri {fmt(s['winner']['mae'])} TL. Kazanan {report['model']} (α = {fmt(s['winner']['param'],1)}). "
                 "Sayılar Ridge için ceza katsayısı, Extra Trees için yaprak başına en az örnek ve CatBoost için ağaç sayısıdır.")
         with st.expander("Tüm doğrulama puanları"):
-            st.dataframe(scores[["Ayar","mae","rmse","r2","mape"]].rename(columns=dict(mae="MAE (TL)",rmse="RMSE (TL)",r2="R²",mape="MAPE (%)")),hide_index=True)
-    p=pd.read_csv(R/"predictions.csv").set_index("row").prediction
+            st.dataframe(scores[["Ayar","mae","std_mae","rmse","r2","mape"]].rename(columns=dict(mae="MAE (TL)",std_mae="Katlar arası std. (TL)",rmse="RMSE (TL)",r2="R²",mape="MAPE (%)")),hide_index=True)
+    p=pd.read_csv(R/"cv_predictions.csv").set_index("row").prediction
     assert p.index.equals(test.index)
     out=test.rename(columns=dict(year="yil",brand="marka",model="seri",price="actual_price"))
     out=out.assign(predicted_price=p,absolute_error=abs(out.actual_price-p))
     with st.container(border=True,key="panel_recent"):
-        st.markdown("### Model yılına göre hata")
-        recent=report["recent"]
-        st.write(f"2021–2025 grubunda **{fmt(report['recent_n'])}** test ilanı var. Ortalama hata **{fmt(recent['mae'])} TL**, ortalama yüzdesel hata **%{fmt(recent['mape'],2)}**.")
+        st.markdown("### Model yılına göre hata · Düzeltme öncesi")
+        recent=report["recent"]["before"]
+        st.write(f"2021–2025 grubunda **{fmt(report['recent']['n'])}** test ilanı var. Ortalama hata **{fmt(recent['mae'])} TL**, ortalama yüzdesel hata **%{fmt(recent['mape'],2)}**.")
         years=out[out.yil>=2021].groupby("yil").absolute_error.agg(["size","mean"])
         years.index=years.index.astype(str)+" ("+years["size"].map(fmt)+")"
         bars(years["mean"],"Ortalama mutlak hata (TL)",BLUE,"TL")
@@ -113,7 +136,7 @@ def results(test,s):
 
 def render_december():
     try:
-        s=load_json("december/selection.json")
+        s=load_json("december/cv_selection.json")
         path=ROOT/"data/raw/turkey_used_cars.csv"
         model,train,test=assets(TARGET.stat().st_mtime_ns,path.stat().st_mtime_ns,s["train_hash"])
         bundle=prepare(train,path.stat().st_mtime_ns,(ROOT/"data/raw/car_price_prediction.csv").stat().st_mtime_ns,

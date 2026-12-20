@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0" || exit /b 1
 title OtoTahmin
 if not exist ".venv\Scripts\python.exe" goto setup
-if not exist "models\december.joblib" goto setup
+if not exist "models\december_cv.joblib" goto setup
 if not exist "models\vehicle_v2.joblib" goto setup
 echo OtoTahmin - http://127.0.0.1:8501
 echo Siteyi kullanirken bu pencereyi acik tutun.

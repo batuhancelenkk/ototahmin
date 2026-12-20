@@ -2,7 +2,7 @@
 
 Türkiye'deki ikinci el otomobiller için **Aralık 2025 ilan fiyatı** tahmin eden makine öğrenmesi dönem projesi. Aynı ekranda bir aracı değerlendirebilir veya farklı kilometre ve motor seçeneklerini karşılaştırabilirsiniz.
 
-[Proje raporu](reports/proje_raporu.md) · [Sunum dosyası](reports/sunum.html) · [Analiz defteri](notebooks/01_veri_analizi.ipynb) · [Model karşılaştırması](reports/december/validation.csv)
+[Proje raporu](reports/proje_raporu.md) · [Sunum dosyası](reports/sunum.html) · [Analiz defteri](notebooks/01_veri_analizi.ipynb) · [Model karşılaştırması](reports/december/cv_results.csv)
 
 ## Kapsam
 
@@ -37,7 +37,7 @@ python -m venv .venv
 .\OtoTahmin_web.bat
 ```
 
-İlk kurulum iki modeli kayıtlı ayarlarla yeniden eğitir. CatBoost eğitimi birkaç dakika sürebilir. `models/december.joblib` ve `models/vehicle_v2.joblib` oluşturulur. Betik mevcut modellerin üzerine yazmaz.
+İlk kurulum iki modeli kayıtlı ayarlarla yeniden eğitir. CatBoost eğitimi birkaç dakika sürebilir. `models/december_cv.joblib` ve `models/vehicle_v2.joblib` oluşturulur. Betik mevcut modellerin üzerine yazmaz.
 
 Sonraki açılışlarda **OtoTahmin_web.bat** dosyasına çift tıklayın. [Yerel uygulama](http://127.0.0.1:8501) çalışırken terminal açık kalmalıdır. Durdurmak için Ctrl+C kullanın. Başka bir bilgisayarda çalıştırmak için o bilgisayarda da kurulum gerekir.
 
@@ -53,14 +53,18 @@ Sonraki açılışlarda **OtoTahmin_web.bat** dosyasına çift tıklayın. [Yere
 
 ## Model seçimi ve değerlendirme
 
-Ridge, Extra Trees ve CatBoost için toplam altı ayar aynı 40.459 ilanlık doğrulama bölümünde karşılaştırıldı. En düşük genel MAE değerini Ridge (α = 5) verdi. Seçilen ayar 202.306 ilanla yeniden eğitildi.
+202.306 eğitim ilanında üç katlı GroupKFold ile 15 ayar denendi. Ortalama doğrulama MAE değerine göre Ridge (α = 0,1) seçildi ve eğitim bölümünün tamamıyla yeniden eğitildi. Önceki α = 5 modelinin aynı test grubundaki MAE değeri 91.902 TL idi.
 
-| Aralık temel modeli | Test ilanı | MAE | MAPE | RMSE | R² |
+| Aralık temel modeli | İlan | MAE | MAPE | RMSE | R² |
 |---|---:|---:|---:|---:|---:|
-| Tüm yıllar | 50.734 | 91.902 TL | %9,15 | 179.313 TL | 0,964 |
-| 2021–2025 | 8.179 | 134.333 TL | %6,46 | 271.444 TL | 0,968 |
+| Tüm yıllar · ham | 50.734 | 90.225,55 TL | %9,04615 | 173.222,77 TL | 0,96673 |
+| Tüm yıllar · km düzeltmeli | 50.734 | 90.220,23 TL | %9,04613 | 173.270,35 TL | 0,96672 |
+| 2021–2025 · ham | 8.179 | 129.052 TL | %6,22 | 264.501 TL | 0,970 |
+| 2021–2025 · km düzeltmeli | 8.179 | 129.019 TL | %6,22 | 264.694 TL | 0,970 |
 
-Bu ölçümler yalnızca 26 markalı temel modeli kapsar. 50 ek marka, teknik düzeltmeler ve kilometre eğrisi için aynı hata oranı varsayılamaz. Veri desteği yakın ilan sayısını özetler. [Hesaplama ve sınırlar](reports/birlesik_uygulama.md) · [Test kaydı](reports/december/evaluation.json)
+Kilometre düzeltmesiyle MAE 5,32 TL düştü, RMSE 47,58 TL arttı. Düzeltmenin temel faydası kilometre tutarlılığıdır. Önceki deneyde de kullanılan test ilanları seçim sırasında dışarıda tutuldu. Bu tablo 26 markalı Aralık testini kapsar. Teknik ve hasar senaryoları ile 50 ek marka için bu oranlar genellenemez.
+
+[Kat sonuçları](reports/december/cv_folds.csv) · [Önce ve sonra](reports/december/cv_evaluation.json) · [Dönem uyarlaması](reports/december/cv_unified.json) · [Yöntem](reports/birlesik_uygulama.md)
 
 ## Testler ve yeniden üretim
 
@@ -75,10 +79,23 @@ Varsayılan kurulumda yalnızca geçmiş emsal deneyine ait üç test atlanır. 
 |---|---|
 | [app.py](app.py) | Streamlit giriş noktası |
 | [src/december.py](src/december.py) | Temizlik, grup ayrımı ve model tanımları |
-| [scripts/train_december.py](scripts/train_december.py) | Hiperparametre karşılaştırması ve test |
+| [scripts/cross_validate.py](scripts/cross_validate.py) | Gruplu çapraz doğrulama ve ayar karşılaştırması |
+| [scripts/finalize_cv.py](scripts/finalize_cv.py) | Son eğitim ve eşleştirilmiş hata ölçümü |
 | [src/unified.py](src/unified.py) | Dönem uyarlaması ve kilometre düzeltmesi |
 | [src/price_range.py](src/price_range.py) | Aralıklar ve veri desteği |
 | [reports/december](reports/december) | Güncel deney kayıtları |
-| [reports/aralik_2025.md](reports/aralik_2025.md) | Tam model aramasını ayrı çalışma kopyasında yeniden üretme |
+| [reports/aralik_2025.md](reports/aralik_2025.md) | İlk altı ayarlı deneyin arşivi |
 
 `reports/v2` ve `reports/v3` Haziran modelinin önceki deneylerini içerir. Güncel sonuçların değerlendirilmesinde [proje raporunu](reports/proje_raporu.md) esas alın.
+
+### Güncel deneyi tekrarlama
+
+Aşağıdaki komutlar deney çıktılarını yeniler. Tekrar ölçüm için ayrı kurulumda çalıştırın. İlk iki komut yalnızca Aralık verisini kullanır. Son iki kontrol için teknik model ve geçmiş emsal denetiminde kullanılan Ağustos dosyası da gerekir. Günlük kullanımda bu adımlara gerek yoktur.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/cross_validate.py
+.\.venv\Scripts\python.exe scripts/finalize_cv.py
+.\.venv\Scripts\python.exe scripts/download_data.py --historical
+.\.venv\Scripts\python.exe scripts/audit_december.py
+.\.venv\Scripts\python.exe scripts/audit_unified.py
+```

@@ -40,8 +40,7 @@ Bir tahminin doğru çıkma olasılığını veya beklenen hatasını ölçmez.
 `python scripts/check_mileage.py` her markadan ilk katalog seçeneğini iki
 aralıkta kontrol eder. 3.938 sonuç içinde artan adım görülmedi.
 20.000–50.000 km örneklerinde önceki 19 artışın 17'si sabit, 2'si azalan
-sonuca dönüştü. Bu kontrol fiyat doğruluğunu ölçmez. Raporlanan test
-metrikleri düzeltme öncesindeki temel modele aittir.
+sonuca dönüştü. Bu kontrol fiyat doğruluğunu ölçmez. Aynı ilanlardaki hatalar [proje raporunda](proje_raporu.md) düzeltme öncesi ve sonrası için ayrı verilir.
 
 ## Kapsam
 
@@ -51,7 +50,7 @@ ve Haziran eğitim kayıtlarından katalog oluşturulur. Haziran test kayıtlar�
 Aralık test kayıtları seçim listelerine veya fiyat katsayılarına girmez.
 
 - [Aralık veri seti · eyupyilmazx](https://www.kaggle.com/datasets/eyupyilmazx/turkish-used-cars-dataset-december-2025)
-  26 marka ile 10.959 doğrudan seçenek içerir. [Ridge testi](aralik_2025.md) bu temel modele aittir.
+  26 marka ile 10.959 doğrudan seçenek içerir. [Ridge testi](proje_raporu.md) bu temel modele aittir.
 - [Haziran veri seti · Mehmet Tanrıverdi](https://www.kaggle.com/datasets/mehmettanriverdi/used-car-prices-dataset-turkey-arabam-com)
   teknik veriyi ve Aralık'ta karşılığı bulunmayan 4.547 seçeneği sağlar.
   Marka adları, BMW seri son eki, Fiat 500, boşluk ve harf farkları eşleştirilir.
@@ -88,7 +87,7 @@ Aralık test kayıtları seçim listelerine veya fiyat katsayılarına girmez.
 ## Kontrol ve sınırlar
 
 [scripts/audit_unified.py](../scripts/audit_unified.py) her markadan bir araç
-için pozitif sonlu tahmini doğrular. [Ölçüm kaydı](december/unified.json)
+için pozitif sonlu tahmini doğrular. [Ölçüm kaydı](december/cv_unified.json)
 aynı yıl ve donanımın her iki kaynakta da yer aldığı 24 markada 38.494 Aralık
 test ilanı üzerinde ayrı bir uyarlama denemesini içerir. Birebir kilometre
 eşleşmeleri hariç tutuldu. Bu denemede Aralık temel fiyatı yerine teknik
@@ -97,10 +96,12 @@ eşleşmeleri hariç tutuldu. Bu denemede Aralık temel fiyatı yerine teknik
 | Yaklaşım | MAE | RMSE | MAPE |
 |---|---:|---:|---:|
 | Ham Haziran tahmini | 111.300 TL | 296.715 TL | %11,01 |
-| Genel dönem oranı ve şehir | 97.603 TL | 306.589 TL | %10,60 |
-| Marka oranı ve şehir | 98.091 TL | 307.452 TL | %10,57 |
+| Genel dönem oranı ve şehir | 97.496 TL | 306.212 TL | %10,58 |
+| Marka oranı ve şehir | 97.955 TL | 307.037 TL | %10,55 |
+| Marka ve şehir + 31 noktadan ara değer | 97.770 TL | 306.044 TL | %10,52 |
+| Marka ve şehir + izotonik eğri | 97.763 TL | 306.338 TL | %10,52 |
 
-Ortalama mutlak hata azalsa da büyük hatalara duyarlı RMSE yükseldi.
+Ham Haziran tahminine kıyasla MAE düşerken RMSE arttı. Dönem ve şehir sabitken kilometre işleminin tamamı MAE değerini 192,02 TL düşürdü. Sadece izotonik kısıtın ara değer hesabına göre ek katkısı 7,28 TL oldu. Bu son adımda RMSE 293,33 TL yükseldi.
 Bu deneme, doğrudan Aralık verisi bulunmayan 50 marka için başarı ölçümü
 sağlamaz. Aralık kaynağında teknik alanlar ve hasar bilgisi bulunmadığı için
 bu düzeltmeler Aralık testinde bağımsız olarak ölçülemez. Her iki döneme ait

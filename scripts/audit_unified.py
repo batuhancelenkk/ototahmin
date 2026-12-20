@@ -12,6 +12,25 @@ from src.data import load_split
 from src.preprocessing import RAW_COLUMNS
 from turkey_project import dump
 from train_december import scores
+from finalize_cv import paired
+from src.unified import KM_GRID, mileage_curve
+
+
+def transfer_curve(cat,inputs,profiles,j,multiplier):
+    """Same held-out rows and city/period factors, no December price in the curve."""
+    observed=j.groupby(KEY).km.agg(tuple).to_dict()
+    keys=list(profiles[KEY].itertuples(index=False,name=None))
+    grid_only,corrected=[],[]
+    for offset in range(0,len(inputs),1500):
+        batch=inputs.iloc[offset:offset+1500]
+        rows=batch.iloc[np.repeat(np.arange(len(batch)),len(KM_GRID))].copy()
+        rows["kilometre"]=np.tile(KM_GRID,len(batch))
+        prices=cat.predict(rows[RAW_COLUMNS]).reshape(len(batch),-1)
+        prices*=multiplier[offset:offset+len(batch),None]
+        for i,(p,k) in enumerate(zip(prices,batch.kilometre)):
+            grid_only.append(np.expm1(np.interp(k,KM_GRID,np.log1p(p))))
+            corrected.append(mileage_curve(p,k,observed[keys[offset+i]]))
+    return np.asarray(grid_only),np.asarray(corrected)
 
 
 def main():
@@ -56,13 +75,17 @@ def main():
     raw=cat.predict(inputs[RAW_COLUMNS])
     city=(model.predict(selected)+1)/(model.predict(selected.assign(city="__neutral__"))+1)
     estimated=raw*city*factors["global_ratio"]
-    adjusted=raw*city*profiles.brand.map(factors["brand"]).fillna(factors["global_ratio"]).to_numpy()
+    multiplier=city*profiles.brand.map(factors["brand"]).fillna(factors["global_ratio"]).to_numpy()
+    adjusted=raw*multiplier
+    interpolated,corrected=transfer_curve(cat,inputs,profiles,j,multiplier)
     summary=dict(brands=int(menu.brand.nunique()),series=menu.groupby(["brand","model"]).ngroups,
                  combinations=menu.source.value_counts().to_dict(),period=factors,
                  damage_slopes=damage["slopes"],audit_n=len(selected),audit_brands=selected.brand.nunique(),
                  raw=scores(selected.price,raw),general=scores(selected.price,estimated),
-                 brand_adjusted=scores(selected.price,adjusted))
-    dump(ROOT/"reports/december/unified.json",summary)
+                 brand_adjusted=scores(selected.price,adjusted),
+                 km_pair=paired(selected.price.to_numpy(),adjusted,corrected),
+                 isotonic_only=paired(selected.price.to_numpy(),interpolated,corrected))
+    dump(ROOT/"reports/december/cv_unified.json",summary)
     print({k:v for k,v in summary.items() if k!="period"})
 
 

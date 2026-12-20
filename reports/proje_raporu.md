@@ -29,14 +29,15 @@ Haziran dosyasında temel alanları eksik veya kapsam dışı olan 244 kayıt il
 
 ### Aralık verisinin bölünmesi
 
-| Aşama | İlan | Kullanım |
-|---|---:|---|
-| Model geliştirme | 161.847 | Her adayın parametrelerini öğrenme |
-| Doğrulama | 40.459 | Altı ayarı aynı örneklerde karşılaştırma |
-| Son eğitim | 202.306 | İlk iki bölüm birleştirilerek seçilen ayarla yeniden eğitim |
-| Test | 50.734 | Seçilen temel modelin performansını ölçme |
+Önceki deneyle aynı 50.734 test ilanı GroupShuffleSplit (tohum 42) ile ayrıldı. 202.306 eğitim ilanı üzerinde GroupKFold (3 kat, karıştırma açık, tohum 73) uygulandı. Grup anahtarı marka, seri, donanım, model yılı ve kilometredir. Aynı anahtarlı ilanlar farklı bölümlere düşmedi. Bir aracın farklı kilometrelerle yeniden ilan edilmesi yine de mümkündür.
 
-Son eğitim satırı ilk iki satırın toplamıdır. Aynı marka, seri, donanım, yıl ve kilometreye sahip kayıtların farklı bölümlere düşmesi GroupShuffleSplit ile önlendi. Test ayrımı için 42, doğrulama ayrımı için 73 rastgelelik tohumu kullanıldı. Kodlayıcılar ve ölçekleyiciler her adayın eğitim bölümünde öğrenildi. Bu yöntem benzer kayıtların bölümler arasında tekrarlanma riskini azaltır. Araç kimliği bulunmadığından aynı aracın değişen kilometreyle yeniden ilan edildiğini her zaman belirleyemeyiz.
+| Kat | Eğitim | Doğrulama | Ridge α = 0,1 MAE |
+|---|---:|---:|---:|
+| 1 | 134.815 | 67.491 | 92.050 TL |
+| 2 | 134.677 | 67.629 | 92.529 TL |
+| 3 | 135.120 | 67.186 | 92.408 TL |
+
+Her ilan iki kez eğitimde, bir kez doğrulamada yer aldı. Kodlama ve ölçekleme her katta yalnız o katın eğitim bölümünden öğrenildi. Test ilanları ayar seçiminde kullanılmadı. Önceki deneyde test sonuçları zaten incelendiği için bu kontrol yeni, bağımsız bir dönem testi sayılmaz.
 
 ## 4. Algoritmalar ve hiperparametre seçimi
 
@@ -46,32 +47,41 @@ Son eğitim satırı ilk iki satırın toplamıdır. Aynı marka, seri, donanım
 
 **CatBoost** kategorik alanları doğrudan kullanır ve ardışık ağaçlarla önceki hataları azaltmaya çalışır. Derinlik 8, öğrenme oranı 0,1 olarak sabit tutulup ağaç sayısı değiştirildi.
 
-| Aday | Ayar | Doğrulama MAE | 2021–2025 MAE |
-|---|---|---:|---:|
-| **Ridge** | **alpha 5** | **93.245 TL** | 142.251 TL |
-| Ridge | alpha 50 | 105.847 TL | 177.400 TL |
-| Extra Trees | yaprakta en az 8 | 104.341 TL | 151.464 TL |
-| Extra Trees | yaprakta en az 2 | 94.340 TL | **120.266 TL** |
-| CatBoost | 300 ağaç | 113.014 TL | 197.888 TL |
-| CatBoost | 850 ağaç | 106.217 TL | 181.439 TL |
+| Model | Denenen değerler | En iyi değer | Ortalama MAE | Katlar arası std. sapma | 2021–2025 MAE |
+|---|---|---:|---:|---:|---:|
+| Ridge | 0,1 / 0,5 / 1 / 2 / 5 / 10 / 50 | 0,1 | 92.329 TL | 249 TL | 138.527 TL |
+| Extra Trees | 1 / 2 / 4 / 8 | 2 | 95.919 TL | 520 TL | 125.114 TL |
+| CatBoost | 150 / 300 / 550 / 850 | 850 | 106.453 TL | 861 TL | 185.446 TL |
 
-Seçim ölçütü tüm yıllardaki ortalama mutlak hataydı. TL cinsinden ortalama sapma kullanıcıya doğrudan açıklanabilir. Ridge, en yakın aday Extra Trees'e göre yaklaşık 1.095 TL daha düşük hata verdi. Sadece 2021–2025 grubunda Extra Trees öne çıktı. Tüm yıllar için tek model hedeflendiğinden Ridge seçildi. İki ayar ve tek doğrulama bölümüyle yapılan arama sınırlıdır. Küçük performans farkının başka bir bölmede korunacağı garanti edilemez.
+15 ayar ve üç kat toplam 45 doğrulama sonucu üretti. CatBoost her katta 850 ağaca kadar eğitildi, aynı modelin ilk 150, 300, 550 ve 850 ağacıyla ayrı puanlar hesaplandı. Bu sayede daha kısa eğitimleri tekrarlamadan aynı sıradaki ağaçlar karşılaştırıldı.
 
-[Doğrulama tablosu](december/validation.csv) · [Eğitim kodu](../scripts/train_december.py) · [Seçim kaydı](december/selection.json)
+Seçim ölçütü üç katın eşit ağırlıklı MAE ortalamasıydı. α = 0,1 ile 0,5 arasındaki fark yalnızca 4,91 TL ve katlar arası değişimden küçük. Seçimi en düşük ortalamaya göre yaptık. Kesin bir üstünlük iddiası kurmuyoruz. Önceki ayar α = 5 aynı katlarda 94.258 TL verdi. En düşük 2021–2025 hatasını Extra Trees sağladı. Tüm yıllar hedeflendiği için seçilen Ridge 202.306 ilanla yeniden eğitildi.
 
-## 5. Test sonuçları ve yorum
+[Kat kayıtları](december/cv_folds.csv) · [15 ayarın tamamı](december/cv_results.csv) · [Arama kodu](../scripts/cross_validate.py) · [Seçilen ayar](december/cv_selection.json)
 
-| Temel Ridge modeli | İlan | MAE | RMSE | MAPE | R² |
+## 5. Test sonuçları ve kilometre düzeltmesi
+
+Aynı ilanlarda önce model ayarını, sonra sadece kilometre düzeltmesini değiştirdik. Marka, seri, renk, şehir ve diğer ilan bilgileri sabit kaldı. Opsiyonel motor ve hasar düzeltmeleri uygulanmadı.
+
+| Model ve kapsam | İlan | MAE (TL) | RMSE (TL) | MAPE | R² |
 |---|---:|---:|---:|---:|---:|
-| Tüm yıllar | 50.734 | 91.902 TL | 179.313 TL | %9,15 | 0,964 |
-| 2021–2025 | 8.179 | 134.333 TL | 271.444 TL | %6,46 | 0,968 |
+| Önceki α = 5 · ham | 50.734 | 91.902,13 | 179.313,07 | %9,14651 | 0,96435 |
+| Önceki α = 5 · düzeltilmiş | 50.734 | 91.885,34 | 179.225,97 | %9,14647 | 0,96439 |
+| Yeni α = 0,1 · ham | 50.734 | 90.225,55 | 173.222,77 | %9,04615 | 0,96673 |
+| Yeni α = 0,1 · düzeltilmiş | 50.734 | 90.220,23 | 173.270,35 | %9,04613 | 0,96672 |
+| 2021–2025 · yeni ham | 8.179 | 129.052,19 | 264.501,17 | %6,21611 | 0,97000 |
+| 2021–2025 · yeni düzeltilmiş | 8.179 | 129.019,16 | 264.694,44 | %6,21601 | 0,96996 |
 
-- **MAE** mutlak farkların ortalamasıdır. Ortanca mutlak hata 57.112 TL'dir. Ortalamanın daha büyük olması bazı yüksek hataların etkisini gösterir.
+Yeni ayarın ham MAE kazancı 1.676,58 TL oldu. Yeni modelde kilometre düzeltmesi MAE'yi 5,32 TL düşürdü, RMSE'yi 47,58 TL artırdı. Mutlak hata 270 ilanda azaldı, 361 ilanda arttı ve 50.103 ilanda değişmedi. Değişen 631 ilanın tamamı 2025 modeldi. Bu grupta MAE 185.993,70 TL'den 185.565,57 TL'ye indi. Daha az sayıda araçta görülen iyileşmenin toplam büyüklüğü kötüleşmelerin toplamını geçti.
+
+Ridge'de sabit araç için logaritmik fiyat kilometreye göre doğrusaldır. Azalan doğrularda düzeltme değeri değiştirmez. Artan doğrular için uygulamanın 31 noktalı ağırlıklı izotonik eğrisi kullanıldı. Eğitimde marka, seri, yıl ve donanımı eşleşen 50.165 ilanda MAE 89.003,50 TL'den 89.001,80 TL'ye indi. Kalan 569 ilanda ana modelin karşılaştırılabilmesi için eşit ağırlık kullanıldı. Bu son grup her zaman formda seçilemez.
+
+- **MAE** mutlak farkların ortalamasıdır. Ortanca mutlak hata 56.130 TL (yeni ham model)'dir. Ortalamanın daha büyük olması bazı yüksek hataların etkisini gösterir.
 - **RMSE** büyük hatalara daha fazla ağırlık verir. MAE'den belirgin ölçüde yüksek çıkması, özellikle yüksek tutarlı sapmaların incelenmesi gerektiğini gösterir.
 - **MAPE** her mutlak hatayı gerçek ilan fiyatına böler ve yüzdesel ortalamasını alır. Yeni araç grubunda TL sapması daha yüksekken oransal sapma daha düşüktür. Pahalı bir araçta yüksek TL hatası görece küçük bir yüzdeye karşılık gelebilir.
 - **R²** fiyat değişkenliğinin model tarafından açıklanan payını ölçer. 0,964 değeri tek bir tahminin doğru çıkma olasılığını vermez.
 
-[Ölçüm kaydı](december/evaluation.json) 26 markalık Aralık temel modeline aittir. Aynı dönemdeki gruplara ayrılmış test, gelecekteki fiyatları ölçmez. Aralık verisinin bir bölümü daha önce başka bir emsal deneyinde görülmüştü. Yeni temel modeller sıfırdan eğitildi. [Önceki deneyle kesişim](december/prior_audit.json) ayrıca kaydedildi.
+[Ölçüm kaydı](december/cv_evaluation.json) 26 markalık Aralık temel modeline aittir. Aynı dönemdeki gruplara ayrılmış test, gelecekteki fiyatları ölçmez. Aralık verisinin bir bölümü daha önce başka bir emsal deneyinde görülmüştü. Yeni temel modeller sıfırdan eğitildi. [Önceki deneyle kesişim](december/cv_prior_audit.json) ayrıca kaydedildi.
 
 ## 6. Web uygulamasına aktarım
 
@@ -84,9 +94,9 @@ Seçim ölçütü tüm yıllardaki ortalama mutlak hataydı. TL cinsinden ortala
 
 ## 7. Doğrulama, kısıtlar ve sonuç
 
-Eşleşen 24 markadaki 38.494 Aralık ilanıyla yapılan [ayrı deneyde](december/unified.json) ham Haziran MAE değeri 111.300 TL, marka ve şehir uyarlaması sonrası 98.091 TL oldu. RMSE ise 296.715 TL'den 307.452 TL'ye yükseldi. Ortalama sapma iyileşirken bazı büyük hatalar ağırlaştı. Bu deney kalan 50 markada başarı ölçümü sağlamaz.
+Eşleşen 24 markadaki 38.494 Aralık ilanıyla yapılan [ayrı deneyde](december/cv_unified.json) ham Haziran MAE değeri 111.300 TL, marka ve şehir uyarlaması sonrası 97.955 TL oldu. RMSE ise 296.715 TL'den 307.037 TL'ye yükseldi. Ortalama sapma iyileşirken bazı büyük hatalar ağırlaştı. Kilometre işlemi de uygulandığında aynı 38.494 ilanda MAE 97.763 TL, RMSE 306.338 TL ve MAPE %10,5240 oldu. 192 TL MAE kazancının yaklaşık 185 TL'si ara değer hesabından, 7 TL'si izotonik kısıttan geldi. Bu deney kalan 50 markada başarı ölçümü sağlamaz.
 
-Her markadan seçilen birer araçla iki kilometre aralığında 3.938 tahmin denetlendi. Önceden 19 örnekte görülen fiyat artışı düzeltmeden sonra gözlenmedi. Bu kontrol tutarlılığı sınar. Son işlem uygulanmış tüm fiyatların hata oranı ayrıca ölçülmedi.
+Her markadan seçilen birer araçla iki kilometre aralığında 3.938 tahmin denetlendi. Önceden 19 örnekte görülen fiyat artışı düzeltmeden sonra gözlenmedi. Bu kontrol tutarlılığı sınar. Kilometre düzeltmesi yukarıda ayrıca ölçüldü. Teknik ve hasar senaryolarının tamamı için doğrulanmış fiyat bulunmuyor.
 
 Gösterilen veri desteği, aynı marka, seri, yıl ve donanımda ±25.000 km içindeki Aralık eğitim ilanlarına dayanır. 0–4 ilan sınırlı, 5–19 orta, 20 ve üzeri güçlü olarak gösterilir. Teknik, kilometre veya parça düzeltmesi varsa en fazla orta destek verilir. Dönem uyarlaması ayrı belirtilir. Eşikler uygulama tercihidir.
 
