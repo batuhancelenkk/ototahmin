@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OtoTahmin · Dönem projesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d2932;color:#102d36;font:clamp(17px,2.1vw,33px)/1.42 system-ui,sans-serif}
+main{max-width:1440px;margin:auto}section{padding:5vw 7vw;background:#fbfaf6;border-top:10px solid #31ba9c;min-height:calc(100dvh - 65px);display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+section[hidden]{display:none}header,small,footer{font-size:.74em;font-weight:600;color:#207569}header{letter-spacing:.14em}h1,h3,p,ol{margin:0}h1{font-size:2em;line-height:1.13;letter-spacing:-.035em}p,li,article{color:#38545b}li+li{margin-top:.7em}
+.stats,.cols,.split,.bar,nav{display:flex;align-items:center;gap:1em}.cols{align-items:stretch}article,.stats b{background:#e2f2ed;padding:1em;border-radius:15px;flex:1;font-size:.85em}article h3{color:#126759;font-size:1.55em;margin:.4em 0}article p{margin-top:.6em}
+.stats b{font-size:1.22em;padding:.68em;align-self:stretch}small{display:block;font-size:.55em}.bar span{width:6em}.bar i{flex:1;background:#dbe8e5}.bar em{display:block;height:1em;background:#167c70}.bar:first-of-type em{background:#dd9131}.bar b{font-size:.82em}
+.split{gap:0;font-size:.76em}.split b{padding:1em;background:#11695e;color:white;flex:64}.split b+b{background:#a1dbcb;flex:16;color:#12333b}.split b:last-child{background:#f8cf8f;flex:20}a{color:inherit}
+nav{height:65px;color:white;justify-content:center;font-size:16px}button{color:white;background:#196b65;padding:9px 18px;border:0;border-radius:8px;cursor:pointer;font:inherit}button:disabled{opacity:.45}
+@media(max-width:700px){.stats,.cols{flex-direction:column}.split b{padding:.5em}h1{font-size:1.55em}}
+@media print{@page{size:landscape;margin:0}section,section[hidden]{display:flex;height:100vh;break-after:page;padding:4vw 7vw}body{font-size:2vw;print-color-adjust:exact}nav{display:none}}
+</style>
+<main><section><header>OTOTAHMİN</header><h1>Bir otomobil 30.000 km daha yaparsa ilan fiyatı nasıl değişir?</h1><p>Türkiye ikinci el otomobil ilanları · Aralık 2025</p><div class="stats"><b>76<small>marka</small></b><b>537<small>marka ve seri çifti</small></b><b>15.506<small>araç seçeneği</small></b></div></section>
+<section><header>01 / VERİ</header><h1>İki kaynak, iki ayrı görev</h1><div class="cols"><article><strong>Aralık 2025</strong><h3>253.344 ilan</h3>26 markada fiyat, marka, seri, donanım, yıl, km, renk ve şehir.<p>Temel fiyat modelini bu verilerle eğittim.</p></article><article><strong>Haziran 2025</strong><h3>50.755 ilan</h3>Motor hacmi, güç, vites, gövde ve parça bilgileri.<p>Ek donanımları Aralık fiyat düzeyine uyarladım.</p></article></div><footer>Kaggle · eyupyilmazx ve Mehmet Tanrıverdi</footer></section>
+<section><header>02 / HAZIRLIK</header><h1>Test için 50.734 ilanı ayırdım</h1><p>16 kapsam dışı kayıt ve 288 tekrarı çıkardıktan sonra 253.040 ilan kaldı.</p><div class="split"><b>161.847<br>Geliştirme</b><b>40.459<br>Doğrulama</b><b>50.734<br>Test</b></div><p>Aynı marka, seri, donanım, yıl ve kilometredeki ilanları bir arada tuttum. Seçilen modeli ilk iki bölümün tamamıyla yeniden eğittim.</p><footer>Son eğitim · 202.306 ilan</footer></section>
+<section><header>03 / MODEL SEÇİMİ</header><h1>Genel doğrulama hatasında Ridge önde</h1><p>Altı ayar arasından her algoritmanın en iyi ortalama mutlak hatası</p><div class="bar"><span>Ridge</span><i><em style="width:84.76818181818182%"></em></i><b>93.245 TL</b></div><div class="bar"><span>Extra Trees</span><i><em style="width:85.76363636363637%"></em></i><b>94.340 TL</b></div><div class="bar"><span>CatBoost</span><i><em style="width:96.56090909090909%"></em></i><b>106.217 TL</b></div><footer>Düşük değer daha iyi · 2021–2025 alt grubunda Extra Trees öne çıktı.</footer></section>
+<section><header>04 / SONUÇ</header><h1>Testte ortalama mutlak fark 91.902 TL</h1><div class="stats"><b>%9,15<small>MAPE</small></b><b>179.313 TL<small>RMSE</small></b><b>0,964<small>R²</small></b></div><p>Ortanca mutlak hata 57.112 TL. Bazı büyük sapmalar ortalamayı yükseltiyor.</p><footer>Ölçüm 26 markalı Aralık temel modelini kapsıyor. Ek markaların başarısı ayrı incelenmeli.</footer></section>
+<section><header>05 / CANLI DEMO</header><h1>2022 Renault Clio için iki senaryo</h1><ol><li>Donanım, renk ve şehir için Tümü seçeneğini koru.</li><li>20.000–50.000 km aralığını hesapla. Çizgi ortalamayı, gölge fiyatların yayılımını gösterir.</li><li>İki kutuya da 35.000 km gir. Tek bir motor ve donanım seçerek sonucu karşılaştır.</li></ol><footer><a href="http://127.0.0.1:8501/" target="_blank" rel="noopener">Yerel uygulamayı aç ↗</a></footer></section>
+<section><header>06 / KONTROL</header><h1>Kilometre arttığında fiyat yükselebiliyordu</h1><div class="stats"><b>19<small>önce artış görülen örnek</small></b><b>0<small>düzeltme sonrası</small></b><b>3.938<small>kontrol edilen tahmin</small></b></div><p>İzotonik regresyonla her sabit araç için fiyatın azalmasını veya sabit kalmasını sağladım.</p><footer>76 markadan birer örnek incelendi. Bu test fiyatın gerçek ilana yakınlığını ölçmez.</footer></section>
+<section><header>07 / YORUM</header><h1>Tahmini hangi ilanlar destekliyor?</h1><p>Aynı marka, seri, yıl ve donanımda ±25.000 km içindeki eğitim ilanlarını sayıyorum. Dönem uyarlamalarını ayrıca belirtiyorum.</p><p>Bir sonraki adım, tüm hesaplamayı tarihi doğrulanmış yeni ilanlarda sınamak.</p><footer><a href="https://github.com/batuhancelenkk/ototahmin">GitHub · batuhancelenkk/ototahmin ↗</a></footer></section></main>
+<nav><button id="prev">← Geri</button><span aria-live="polite" id="page"></span><button id="next">İleri →</button></nav>
+<script>
+const pages=[...document.querySelectorAll('section')],prev=document.querySelector('#prev'),next=document.querySelector('#next');
+let pos=0;
+function show(i){
+ pos=Math.min(pages.length-1,Math.max(0,i));
+ pages.forEach((page,n)=>page.hidden=n!==pos);
+ document.querySelector('#page').textContent=(pos+1)+' / '+pages.length;
+ prev.disabled=pos===0;next.disabled=pos===pages.length-1;
+ window.scrollTo(0,0)
+}
+prev.onclick=()=>show(pos-1);next.onclick=()=>show(pos+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)});
+show(0);
+</script></html>
