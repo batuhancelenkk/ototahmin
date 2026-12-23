@@ -7,7 +7,7 @@ Türkiye'deki ikinci el otomobiller için **Aralık 2025 ilan fiyatı** tahmin e
 ## Kapsam
 
 - **76 marka**, 537 marka-seri çifti ve 15.506 marka-seri-yıl-donanım seçeneği. Model yılları 1980–2025 arasında değişir.
-- **26 marka** için Aralık kaynağı mevcut. Doğrudan eşleşmeyen donanımlarda Haziran tahmini Aralık düzeyine uyarlanır. Tahminin yanında yöntem ve veri desteği gösterilir.
+- **26 marka** için Aralık kaynağı mevcut. Doğrudan eşleşmeyen donanımlarda Haziran tahmini Aralık düzeyine uyarlanır. Yöntem ve veri desteği “Tüm fiyat tahminlerini incele” tablosunda ve indirilen CSV dosyasında yer alır.
 - Fiyatlar TL cinsindendir. İlan tutarı, gerçekleşen satış tutarından ve güncel piyasadan farklı olabilir.
 
 ## Kaggle veri setleri

@@ -27,32 +27,6 @@ def limits(label,unit,field,frame,maximum,reset):
     return minimum,maximum
 
 
-def show_support(result):
-    counts=result.veri_destegi.value_counts()
-    direct=result[result.method=="Aralık ilanları"]
-    adapted=len(direct)<len(result)
-    st.markdown("**Tahmin güvenilirliği**")
-    if adapted:
-        scope="Bu seçim" if direct.empty else "Bazı donanımlar"
-        st.warning(f"**Veri desteği: Sınırlı**  \n{scope} için doğrudan Aralık 2025 ilanı bulunmuyor.")
-    if not direct.empty:
-        lo,hi=direct.yakin_ilan.min(),direct.yakin_ilan.max()
-        extent=str(lo) if lo==hi else f"{lo}–{hi}"
-        label=next(v for v in ["Sınırlı","Orta","Güçlü"] if v in counts)
-        if adapted:
-            st.caption(f"Aralık verisi bulunan donanımlarda tahmin başına {extent} yakın eğitim ilanı var.")
-        else:
-            note="En düşük destek" if direct.veri_destegi.nunique()>1 else "Veri desteği"
-            display={"Sınırlı":st.warning,"Orta":st.info,"Güçlü":st.success}[label]
-            display(f"{note} · {label} — Doğrudan Aralık tahmini başına {extent} yakın eğitim ilanı.")
-    st.caption("Aynı marka, seri, yıl ve donanımda ±25.000 km içindeki Aralık ilanları sayılır. "
-               "Bu gösterge doğruluk yüzdesi vermez.")
-    with st.expander("Veri desteği nasıl belirleniyor?"):
-        st.write("0–4 ilan sınırlı, 5–19 ilan orta, 20 ve üzeri güçlü destek sayılır. "
-                 "Teknik, hasar veya kilometre düzeltmesi uygulanan tahminler en fazla orta düzeyde gösterilir. "
-                 "Renk, şehir ve parça durumu ilan sayısını değiştirmez. Her satırın desteğini aşağıdaki tabloda görebilirsin.")
-
-
 def plot(result):
     curve=result.groupby("kilometre").price.agg(["min","mean","max"]).reset_index()
     for k in ["min","mean","max"]:
@@ -202,10 +176,10 @@ def range_form(right,model,train,bundle,cars,colors,damage_label,variant):
         else:
             st.caption(f"{result.donanim.iloc[0]} · {result.method.iloc[0]}")
         st.caption("Aralık 2025 ilan fiyatı tahminidir. Güncel piyasa ve satış tutarı farklı olabilir.")
-        show_support(result)
         if n>1:
             plot(result)
         with st.expander("Tüm fiyat tahminlerini incele"):
+            st.caption("Yakın ilan sayısı aynı marka, seri, yıl ve donanımda ±25.000 km içindeki Aralık eğitim ilanlarını gösterir. Veri desteği bir doğruluk yüzdesi değildir.")
             cols=["donanim","kilometre","price","veri_destegi","yakin_ilan","method","motor_hacmi","motor_gucu","yakit_tipi","vites_tipi","kasa_tipi"]
             st.dataframe(result[cols].assign(price=prices.map(fmt)).rename(columns={**LABELS,"donanim":"Donanım",
                 "kilometre":"Km","price":"Tahmin (TL)","method":"Yöntem","veri_destegi":"Veri desteği",
