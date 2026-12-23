@@ -98,6 +98,22 @@ Eşleşen 24 markadaki 38.494 Aralık ilanıyla yapılan [ayrı deneyde](decembe
 
 Her markadan seçilen birer araçla iki kilometre aralığında 3.938 tahmin denetlendi. Önceden 19 örnekte görülen fiyat artışı düzeltmeden sonra gözlenmedi. Bu kontrol tutarlılığı sınar. Kilometre düzeltmesi yukarıda ayrıca ölçüldü. Teknik ve hasar senaryolarının tamamı için doğrulanmış fiyat bulunmuyor.
 
+### Tüm katalogda fiyat ve kilometre tutarlılığı
+
+23 Aralık 2026 tarihinde [katalog testini](../scripts/check_catalog.py) uygulamanın fiyat hesaplama fonksiyonuyla çalıştırdık. Test, 76 markadaki 537 marka-seri çiftini ve 15.506 farklı marka, seri, model yılı ve donanım birleşimini kapsadı.
+
+Rengi beyaz, ilan şehrini İstanbul, değişen ve boyalı parça sayılarını bilinmiyor olarak sabitledik. Her senaryoda 20.000 km’den 50.000 km’ye kadar 3.000 km aralıklarla, iki uç dahil 11 noktada fiyat hesapladık.
+
+| Motor bilgisi | Donanım sayısı | Denenen senaryo | Fiyat tahmini |
+|---|---:|---:|---:|
+| Kayıtlı teknik seçeneklerin her biri ayrı denendi | 12.550 | 21.780 | 239.580 |
+| Yeterli motor kaydı bulunmadığı için motor filtresi kapatıldı | 2.956 | 2.956 | 32.516 |
+| **Toplam** | **15.506** | **24.736** | **272.096** |
+
+**Tüm donanımlarda fiyat üretildi.** 272.096 tahminin tamamı pozitif ve sonluydu. Diğer özellikler sabitken hiçbir senaryoda kilometre arttıkça fiyat yükselmedi. Bu test, seçilen koşullarda fiyat üretimini ve kilometreye göre tutarlılığı doğruladı. İlan fiyatlarına göre tahmin hatası 5. bölümde ayrı bir test kümesiyle ölçüldü.
+
+### Veri desteği ve sonuç
+
 Gösterilen veri desteği, aynı marka, seri, yıl ve donanımda ±25.000 km içindeki Aralık eğitim ilanlarına dayanır. 0–4 ilan sınırlı, 5–19 orta, 20 ve üzeri güçlü olarak gösterilir. Teknik, kilometre veya parça düzeltmesi varsa en fazla orta destek verilir. Dönem uyarlaması ayrı belirtilir. Eşikler uygulama tercihidir.
 
 **Sonuç.** Aralık 2025 ilanları için en düşük genel doğrulama hatasını Ridge verdi. Kullanıcı tek araç veya aralık için tahmin alabilir ve veri desteğini inceleyebilir. Bir sonraki deneyde tarih bilgisi doğrulanmış yeni ilanlarla dönem dışı test ve teknik düzeltmeler dahil uçtan uca değerlendirme yapılmalıdır.
