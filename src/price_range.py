@@ -53,6 +53,8 @@ def configs(cars,june,j):
 
 def filter_configs(frame,capacity,power):
     for label,bounds in [("Motor hacmi",capacity),("Motor gücü",power)]:
+        if bounds and None in bounds:
+            raise ValueError(f"{label} için her iki sınırı da gir.")
         if bounds and bounds[0]>bounds[1]:
             raise ValueError(f"{label} alt sınırı üst sınırdan büyük olamaz.")
     keep=frame.motor_gucu.between(*power)

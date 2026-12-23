@@ -14,11 +14,16 @@ LABELS={"variant":"Donanım","source_year":"Teknik yıl","motor_hacmi":"Hacim (c
         "motor_gucu":"Güç (hp)","yakit_tipi":"Yakıt","vites_tipi":"Vites","kasa_tipi":"Gövde"}
 
 
-def limits(label,unit,field,frame,maximum):
+def limits(label,unit,field,frame,maximum,reset):
     lo,hi=int(frame[field].min()),int(frame[field].max())
+    # Explicit writes send the new values to the browser. Removing a key
+    # alone leaves the previous vehicle's number in the mounted input.
+    for key,value in (("lo_"+field,lo),("hi_"+field,hi)):
+        if reset or key not in st.session_state:
+            st.session_state[key]=value
     a,b=st.columns(2)
-    minimum=a.number_input(f"En az {label} ({unit})",1,maximum,lo,key="lo_"+field)
-    maximum=b.number_input(f"En fazla {label} ({unit})",1,maximum,hi,key="hi_"+field)
+    minimum=a.number_input(f"En az {label} ({unit})",1,maximum,value=None,key="lo_"+field)
+    maximum=b.number_input(f"En fazla {label} ({unit})",1,maximum,value=None,key="hi_"+field)
     return minimum,maximum
 
 
@@ -68,6 +73,10 @@ def plot(result):
     st.caption("Çizgi her kilometre noktasındaki ortalamayı, gölgeli alan en düşük ve en yüksek tahminleri gösterir. Tek seçenekte çizgiler birleşir. Bu bir güven aralığı değildir.")
 
 
+def reset_motor_bounds():
+    st.session_state.pop("motor_context",None)
+
+
 def from_slider():
     st.session_state.lo_km,st.session_state.hi_km=st.session_state.range_km
 
@@ -110,19 +119,18 @@ def range_form(right,model,train,bundle,cars,colors,damage_label,variant):
             filters.append(value)
             if value!="Tümü":
                 frame=frame[frame[field]==value]
-        if st.session_state.get("range_selection")!=(*selection,variant,*filters):
-            st.session_state["range_selection"]=(*selection,variant,*filters)
-            for k in ("lo_motor_hacmi","hi_motor_hacmi","lo_motor_gucu","hi_motor_gucu"):
-                st.session_state.pop(k,None)
+        context=(*selection,variant,*filters)
+        reset=st.session_state.get("motor_context")!=context
+        st.session_state["motor_context"]=context
         if frame.motor_hacmi.notna().any():
             filter_volume=True
             if frame.motor_hacmi.isna().any():
-                filter_volume=st.checkbox("Hacme göre filtrele (elektrikliler hariç)",key="range_volume")
+                filter_volume=st.checkbox("Hacme göre filtrele (elektrikliler hariç)",key=f"range_volume_{context}")
             if filter_volume:
-                capacity=limits("hacim","cm³","motor_hacmi",frame,10000)
+                capacity=limits("hacim","cm³","motor_hacmi",frame,10000,reset)
         else:
             st.caption("Elektrikli araçlarda motor hacmi kullanılmaz.")
-        power=limits("güç","hp","motor_gucu",frame,2000)
+        power=limits("güç","hp","motor_gucu",frame,2000,reset)
         try:
             selected=filter_configs(frame,capacity,power)
             if selected.empty:
@@ -133,10 +141,13 @@ def range_form(right,model,train,bundle,cars,colors,damage_label,variant):
                     st.caption("Bazı teknik bilgiler aynı donanımın en fazla iki yıl yakınındaki ilanlarından alındı.")
         except ValueError as exc:
             error=str(exc)
+        if error:
+            st.button("Kayıtlı motor sınırlarına dön",key="reset_motor",on_click=reset_motor_bounds)
         with st.expander("Kayıtlı motor seçeneklerini incele"):
             st.dataframe(frame[list(LABELS)].rename(columns=LABELS),hide_index=True,width="stretch")
         st.caption("Yalnızca aynı ilanda birlikte görülen hacim ve güç değerleri kullanılır. Teknik kaydı eksik donanımlar filtre açıkken dışarıda kalır.")
     else:
+        st.session_state.pop("motor_context",None)
         st.caption("Her donanımın önerilen teknik bilgileriyle yalnızca kilometre değişir.")
     with right,st.container(key="condition"):
         st.html('<div class="section"><b>03</b> Kondisyon ve fiyat</div>')

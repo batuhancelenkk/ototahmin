@@ -41,6 +41,36 @@ class RangeTests(unittest.TestCase):
             distances((1001,1000))
         with self.assertRaises(ValueError):
             filter_configs(frame,(1500,1000),(50,90))
+        with self.assertRaisesRegex(ValueError,"her iki sınırı"):
+            filter_configs(frame,None,(None,90))
+
+    def test_restore_and_switch_engine_context(self):
+        app=app_range()
+        app.number_input(key="hi_motor_gucu").set_value(1).run()
+        self.assertTrue(app.button(key="range_submit").disabled)
+        app.button(key="reset_motor").click().run()
+        self.assertEqual(app.number_input(key="hi_motor_gucu").value,100)
+        self.assertFalse(app.button(key="range_submit").disabled)
+        app.selectbox(key="dec_brand").select("tesla").run()
+        app.selectbox(key="dec_series_tesla").select("modely").run()
+        self.assertTrue(app.toggle[0].disabled)
+        app.button(key="range_submit").click().run()
+        self.assertTrue(app.session_state["range_result"].price.gt(0).all())
+        app.selectbox(key="dec_year_tesla_modely").select(2024).run()
+        self.assertNotIn("range_result",app.session_state)
+        self.assertNotIn("lo_motor_hacmi",app.session_state)
+        self.assertGreater(app.number_input(key="lo_motor_gucu").value,0)
+        app.selectbox(key="dec_brand").select("bmw").run()
+        app.selectbox(key="dec_series_bmw").select("3").run()
+        app.selectbox(key="dec_year_bmw_3").select(2025).run()
+        app.selectbox(key="dec_variant_bmw_3_2025").select("320i M Sport").run()
+        app.button(key="range_submit").click().run()
+        self.assertFalse(app.exception)
+        result=app.session_state["range_result"]
+        self.assertEqual(set(result.donanim),{"320i M Sport"})
+        self.assertEqual(set(result.yil),{2025})
+        self.assertEqual(app.number_input(key="lo_motor_hacmi").value,result.motor_hacmi.min())
+        self.assertTrue(result.price.gt(0).all())
 
     def test_endpoints_and_reset(self):
         app=app_range()
@@ -90,6 +120,26 @@ class RangeTests(unittest.TestCase):
         result=app.session_state["range_result"]
         self.assertEqual(set(result.motor_gucu),{90})
         self.assertEqual(set(result.motor_hacmi),{999})
+
+    def test_vehicle_switch_resets_bounds_before_first_quote(self):
+        app=app_range()
+        app.number_input(key="hi_motor_gucu").set_value(90).run()
+        app.number_input(key="lo_km").set_value(25000).run()
+        self.assertEqual(app.number_input(key="hi_motor_gucu").value,90)
+        for brand in ("bmw","renault"):
+            app.selectbox(key="dec_brand").select(brand).run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.number_input(key="lo_km").value,25000)
+            self.assertNotIn("range_result",app.session_state)
+            self.assertFalse(app.button(key="range_submit").disabled)
+            app.button(key="range_submit").click().run()
+            self.assertFalse(app.exception)
+            result=app.session_state["range_result"]
+            self.assertTrue(result.price.gt(0).all())
+            self.assertEqual(set(result.marka.str.lower()),{brand})
+            for field in ("motor_hacmi","motor_gucu"):
+                self.assertEqual(app.number_input(key="lo_"+field).value,result[field].min())
+                self.assertEqual(app.number_input(key="hi_"+field).value,result[field].max())
 
     def test_mileage_only(self):
         app=app_range()
