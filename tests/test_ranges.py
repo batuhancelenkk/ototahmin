@@ -169,3 +169,22 @@ class RangeTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertTrue((app.session_state["range_result"].price>0).all())
         self.assertEqual(set(app.session_state["range_result"].veri_destegi),{"Dönem uyarlaması"})
+        self.assertIn("Bu seçim için doğrudan Aralık 2025 ilanı bulunmuyor",app.warning[0].value)
+        self.assertNotIn("Haziran",app.warning[0].value)
+        details=next(e for e in app.expander if e.label=="Fiyat nasıl hesaplanıyor?")
+        self.assertTrue(any("Haziran 2025" in s.value for s in details.markdown))
+
+    def test_mixed_support_message(self):
+        app=AppTest.from_string("""
+import pandas as pd
+from src.range_ui import show_support
+show_support(pd.DataFrame({
+    "method":["Aralık ilanları","Aralık düzeyine uyarlama"],
+    "veri_destegi":["Güçlü","Dönem uyarlaması"],
+    "yakin_ilan":[25,0]
+}))
+""").run()
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.warning),1)
+        self.assertIn("Bazı donanımlar",app.warning[0].value)
+        self.assertIn("25 yakın eğitim ilanı",app.caption[0].value)

@@ -29,19 +29,22 @@ def limits(label,unit,field,frame,maximum,reset):
 
 def show_support(result):
     counts=result.veri_destegi.value_counts()
-    adapted=int(counts.get("Dönem uyarlaması",0))
     direct=result[result.method=="Aralık ilanları"]
-    st.markdown("**Tahmin güvenilirliği · Veri desteği**")
+    adapted=len(direct)<len(result)
+    st.markdown("**Tahmin güvenilirliği**")
     if adapted:
-        st.warning(f"{len(result)} tahminin {adapted} tanesi Haziran fiyatlarından Aralık düzeyine uyarlandı. "
-                   "Bu seçenekler için doğrudan Aralık karşılaştırması yok.")
+        scope="Bu seçim" if direct.empty else "Bazı donanımlar"
+        st.warning(f"**Veri desteği: Sınırlı**  \n{scope} için doğrudan Aralık 2025 ilanı bulunmuyor.")
     if not direct.empty:
         lo,hi=direct.yakin_ilan.min(),direct.yakin_ilan.max()
         extent=str(lo) if lo==hi else f"{lo}–{hi}"
         label=next(v for v in ["Sınırlı","Orta","Güçlü"] if v in counts)
-        note="En düşük destek" if direct.veri_destegi.nunique()>1 else "Veri desteği"
-        display={"Sınırlı":st.warning,"Orta":st.info,"Güçlü":st.success}[label]
-        display(f"{note} · {label} — Doğrudan Aralık tahmini başına {extent} yakın eğitim ilanı.")
+        if adapted:
+            st.caption(f"Aralık verisi bulunan donanımlarda tahmin başına {extent} yakın eğitim ilanı var.")
+        else:
+            note="En düşük destek" if direct.veri_destegi.nunique()>1 else "Veri desteği"
+            display={"Sınırlı":st.warning,"Orta":st.info,"Güçlü":st.success}[label]
+            display(f"{note} · {label} — Doğrudan Aralık tahmini başına {extent} yakın eğitim ilanı.")
     st.caption("Aynı marka, seri, yıl ve donanımda ±25.000 km içindeki Aralık ilanları sayılır. "
                "Bu gösterge doğruluk yüzdesi vermez.")
     with st.expander("Veri desteği nasıl belirleniyor?"):
@@ -222,5 +225,11 @@ def range_form(right,model,train,bundle,cars,colors,damage_label,variant):
                 st.dataframe(pd.DataFrame({"Şehir":peers.city,"Km":peers.km.map(fmt),
                               "İlan (TL)":peers.price.map(fmt)}),hide_index=True,width="stretch")
         with st.expander("Fiyat nasıl hesaplanıyor?"):
+            if result.method.ne("Aralık ilanları").any():
+                st.write("Doğrudan Aralık ilanı bulunmayan donanımlarda CatBoost, Haziran 2025 verileriyle fiyat tahmini yapar. "
+                         "Bu tahmini dönem ve şehir farklarını dikkate alarak Aralık 2025 düzeyine uyarlıyoruz. "
+                         "Bu donanımların tahminlerini aynı döneme ait ilanlarla doğrudan karşılaştıramıyoruz.")
             st.write("Aynı araçta kilometre arttıkça fiyatın yükselmemesi için 0–300.000 km arasında 10.000 km arayla tahmin yapıyoruz. İzotonik regresyon, yükselen bölümleri dengeler. Bazı aralıklarda fiyat sabit kalabilir.")
-            st.write("Aralık ilanında görülen donanımlarda Ridge temel fiyatı hesaplar. Teknik bilgileri değiştirirsen eşleşen alanların etkisi Haziran modelinden alınır ve ±%20 ile sınırlandırılır. Diğer donanımlarda Haziran CatBoost tahmini dönem ve şehir farkına göre uyarlanır. Parça bilgileri her iki durumda da model yılına göre ayrıca değerlendirilir.")
+            if result.method.eq("Aralık ilanları").any():
+                st.write("Aralık ilanında görülen donanımlarda Ridge temel fiyatı hesaplar. Teknik bilgileri değiştirirsen eşleşen alanların etkisi Haziran modelinden alınır ve ±%20 ile sınırlandırılır.")
+            st.write("Parça bilgileri model yılına göre ayrıca değerlendirilir.")
